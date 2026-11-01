@@ -123,9 +123,9 @@ An entirely different approach to analyze performance here might be to measure
 the `batch.h` VM in user space or profile it in-kernel to study behavior.  I did
 that back around year 2000, but did not for this round.  In any event, that kind
 of analysis, the above `getuid` microbenchmark, and end-to-end application perf
-will all be very sensitive to both CPU & kernel spectre mitigations.  I'd be
-interested in anyone doing such work & happy to post it in this repository upon
-request.
+will all be very sensitive to both CPU & kernel meltdown/spectre mitigation. I'd
+be interested in anyone doing such work & happy to post it in this repository
+upon request.
 
 ## Final Caveats
 This is presently at a proof-of-concept level to study optimization opportunity.
