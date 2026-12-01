@@ -30,8 +30,8 @@ char *mapall(char *path, long *len, int *eno) { /* could take prot/flags/etc. */
 	if ((r = batch(ret, b, 10, 0, 0)) < 9) { // rval is highest done INDEX
 		if (eno) {      // Might instead return all of ret[]|A thinning
 			while (r > 0 && ret[r] >= 0) r--;
-			*eno = -ret[r];     // but the call instigating exit..
-		}                           //..is not a bad simulation.
+			*eno = r < 0 ? errno : -ret[r]; // batch itself can fail
+		} // The call instigating batch halt is not a bad approximation.
 		return (char *)-1;
 	}
 	if (ret[9] < 0) {       // If all >=0 but final close, re-try the close.
