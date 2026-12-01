@@ -185,6 +185,7 @@ between calls, restarts `SA_RESTART`-interrupted calls, etc.)
 with a device driver or a VFS (e.g. write(2)ing batch structs to run), but that
 may have different performance characteristics.  Long-term, this idea fits most
 naturally a "meta-system-call".  So, an impl showing this makes the most sense.
+It is presently **UNSAFE TO UNLOAD batch.ko WHILE sys_batch IS RUNNING**.
 So, this should evolve into a patch set against mainline Linux.  Then it will
 need building your own whole kernel just to try out.  Since almost all interest
 so far in this has been "fly by" interest, time pressure for that is not great.
