@@ -58,17 +58,17 @@ It's not hard to imagine a C/other compiler detecting batchable situations
 automatically and even auto-converting from free form mode to various little
 batches.  On the source side this is not so different from auto-vectorization.
 The target language is also not so far from an assembly language with no
-backward jumps.  Cassyopia[^1] took steps in this direction, but with a less
+backward jumps.  Cassyopia[^2] took steps in this direction, but with a less
 expressive notion of batching limiting mini-programs to "flat batches".  The
 idea of having the presently unused `flags` parameter take a `BATCH_ATOMIC` to
-auto-acquire & release an in-kernel lock is another easily imagined direction.
+auto-acquire&release an in-kernel lock is another easily imagined direction.[^3]
 
 ## Limitations & Usage
 As set up right now, it only works on Linux x86\_64 for kernels in the late 4.*
 to present 7.* version ranges.  It might work on earlier 3.x versions, but I
 haven't tested it on such.  For my development convenience and ease of others
 trying it without doing a full kernel build, I hacked it up as a module
-hijacking the `afs_syscall` slot.  Usage should be as easy as[^3]:
+hijacking the `afs_syscall` slot.  Usage should be as easy as[^4]:
 ```
 git clone https://github.com/c-blake/batch $HOME/s/bat
 cd $HOME/s/bat/module; ./build
@@ -108,7 +108,7 @@ Since errors are ~100x smaller than values, this is statistically significant
 and the propagation is approximately correct for Gaussian errors (which these
 are *not*, though, but the leptokurtosis here is not enough to invalidate the
 main result and people care more about the leading ratio than its distribution).
-Since the ratios are 21x & 11X, it is also a substantial improvement.[^4]
+Since the ratios are 21x & 11X, it is also a substantial improvement.[^5]
 
 Of course, just returning uids is about the least work kernels do.  Almost all
 other calls do much more work on the kernel-side which amortizes entry overhead
@@ -167,7 +167,20 @@ generality than eBPF/Cosy, but also without associated costs.
 (2003). Cassyopia: Compiler assisted system optimization. In 9th Workshop on Hot
 Topics in Operating Systems (HotOS IX). USENIX Association.
 
-[^3]: At a low, but annoying cost of one fd per process, this idea could be done
+[^3]: A batch is already atomic with respect to signals unless they will kill
+the process.  Handled, ignored, blocked, and stop signals all wait until
+`sys_batch` returns.  Only `SIGKILL` or a signal still at a default terminate /
+core action stops a batch early.  A call that would sleep while a signal is
+deliverable fails with `-EINTR` in its `rets` slot like any failed call, and
+`jumpFail` applies.  If that is the first subcall, nothing has run yet, so Linux
+gets a restart code as is & restarts it (stop + continue, `SA_RESTART`) or says
+`-EINTR`, as for a plain call.  So put a blocking call first.  Later calls get
+no restart: retry them yourself / split the batch.  `sigprocmask` in or around a
+batch gives strict run-to-completion.  A batch of `sigaction` calls installs its
+table with no handler running mid-way. (`BATCH_EMUL` cannot be faithful here and
+runs handlers between calls, restarts `SA_RESTART`-interrupted calls, etc.)
+
+[^4]: At a low, but annoying cost of one fd per process, this idea could be done
 with a device driver or a VFS (e.g. write(2)ing batch structs to run), but that
 may have different performance characteristics.  Long-term, this idea fits most
 naturally a "meta-system-call".  So, an impl showing this makes the most sense.
@@ -175,7 +188,7 @@ So, this should evolve into a patch set against mainline Linux.  Then it will
 need building your own whole kernel just to try out.  Since almost all interest
 so far in this has been "fly by" interest, time pressure for that is not great.
 
-[^4]: These times are for Linux-7.2.8.  While i7-1370P is a big-little arch, the
+[^5]: These times are for Linux-7.2.8.  While i7-1370P is a big-little arch, the
 min-loop in the benchmark should filter to only times for P-cores.  One can, of
 course, nix all competing work and use `taskset` & `chrt` to try to coax Linux
 schedulers to minimize timing disturbances.
