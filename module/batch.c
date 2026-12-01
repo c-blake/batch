@@ -161,6 +161,9 @@ asmlinkage long sys_batch(unsigned long ur0, unsigned long uc0,
 		       if (!x) goto execOk;   /* old mm gone: no copy_to_user */
 		       x; });                 /* failed exec: normal -errno */
 		if ((unsigned long)r > 18446744073709547520ULL) { //-4096<r<0
+		//Did nothing yet: Ret Raw->Linux restarts whole batch || -EINTR
+			if (!i && r <= -ERESTARTSYS && r >= -ERESTARTNOHAND) {
+				kfree(buf); return r; }
 			if (r <= -ERESTARTSYS && r >= -ERESTART_RESTARTBLOCK)
 				krv[i] = -EINTR; // ENOIOCTLCMD swept in but..
 			off = c->jumpFail;       //..never esc sys ret anyway.
