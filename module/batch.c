@@ -174,9 +174,9 @@ asmlinkage long sys_batch(unsigned long ur0, unsigned long uc0,
 		if (off < 0) break;
 		if (unlikely(READ_ONCE(current->task_works))) // dup2 fput defer
 			run_pending_work();                   // run it now
-		if (signal_pending(current)) /* Should go @top & do unambig ..*/
-			break;               /*..0-progress repr w/C wrapper..*/
-	}                                    /*..translating signal-halted. */
+		if (unlikely(fatal_signal_pending(current)))  // Halt as soon as
+			break;                   //..a fatal signal is pending.
+	}
 	if (i >= ncall) i = ncall - 1;
 errRet: if (unlikely(copy_to_user((void *)ur0, krv, (i + 1) * sizeof(long))))
 		segv((void *)ur0); // Cannot store EFAULT
