@@ -81,7 +81,7 @@ BATCH_EMUL=1 ./getuids
 You can also run `strace ./getuids` to see if `afs_syscall` is being used.  You
 may need to set `CONFIG_RANDOMIZE_BASE=n` in your kernel config or reboot with
 `nokaslr=1` on the kernel command line to get a 3rd party module inserted.  You
-also need `CONFIG_KPROBES`, `CONFIG_KALLSYMS`, `CONFIG_KALLSYMS_ALL`.[^3]
+also need `CONFIG_KPROBES`, `CONFIG_KALLSYMS`, `CONFIG_KALLSYMS_ALL`.[^4]
 
 ## A Simple Benchmark, More Carefully Evaluated
 We can get a sense of the best possible overhead reduction on your CPU by using
@@ -177,8 +177,9 @@ gets a restart code as is & restarts it (stop + continue, `SA_RESTART`) or says
 `-EINTR`, as for a plain call.  So put a blocking call first.  Later calls get
 no restart: retry them yourself / split the batch.  `sigprocmask` in or around a
 batch gives strict run-to-completion.  A batch of `sigaction` calls installs its
-table with no handler running mid-way. (`BATCH_EMUL` cannot be faithful here and
-runs handlers between calls, restarts `SA_RESTART`-interrupted calls, etc.)
+table w/no handler running mid-way.  Unblocking pending signals or `sigsuspend`
+take effect at return.  (`BATCH_EMUL` cannot be faithful here and runs handlers
+between calls, restarts `SA_RESTART`-interrupted calls, etc.)
 
 [^4]: At a low, but annoying cost of one fd per process, this idea could be done
 with a device driver or a VFS (e.g. write(2)ing batch structs to run), but that
