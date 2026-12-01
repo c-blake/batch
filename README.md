@@ -1,3 +1,9 @@
+# Nutshell
+Inspired by many ad-hoc subsystem vector syscalls (`writev`, `sendmmsg`),
+`batch` does a tiny in-kernel mini-VM for general system call batches with
+conditional branches on return codes & result-argument chaining to simply &
+effectively slash CPU overhead of traditional syscall storms.
+
 # batch: Generic Linux System Call Batching
 Kernel <-> user crossings are expensive.  Across any such boundary (IPC / net
 messages are other obvious cases), it makes sense to do as much work per
@@ -6,8 +12,8 @@ setting, privilege checking and such is already done inside system call code.
 So, security implications should be confined to entry path aspects (seccomp,
 audit, strace, ..) and there should be no need to restrict code uploaders to be
 privileged or verify code like eBPF.  Rather than a general in-kernel execution
-environment, one can get much mileage out of a deliberately bounded
-data/control-flow model.  All we need is a convenient API to interpret a bounded
+environment, one can get much mileage out of a deliberately bounded data /
+control-flow model.  All we need is a convenient API to interpret a bounded
 array of system-call instructions.  That's what this package does.  Instead of
 adding yet another subsystem specific batch API like `readv`, the problem can
 maybe be solved once & for all.[^1]
