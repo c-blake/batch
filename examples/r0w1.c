@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
 	}
 	int        len   = atoi(argv[1]);
 	int        n     = argc > 2 ? atoi(argv[2]) : 128;
-	long       bytes = argc > 2 ? atol(argv[3]) : 0;
+	long       bytes = argc > 3 ? atol(argv[3]) : 0;
 	long       copied = 0;
 	char      *buf   = malloc(len);   // Allocate IO, Rets, Calls Buffers
 	long      *rets  = (long *)malloc(3*n * sizeof *rets);
