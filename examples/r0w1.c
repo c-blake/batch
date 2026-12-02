@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
 	char      *buf   = malloc(len);   // Allocate IO, Rets, Calls Buffers
 	long      *rets  = (long *)malloc(3*n * sizeof *rets);
 	syscall_t *calls = (syscall_t *)malloc(3*n * sizeof *calls);
-	if (!buf || !rets || !calls)
+	if (!buf || !rets || !calls || 3*n > BATCH_LIMIT)
 		return 1;
 	mkRW(calls, rets, n, 0, 1, buf, len);
 	clock_gettime(CLOCK_MONOTONIC, &t0);

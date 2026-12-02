@@ -35,6 +35,8 @@ int main(int ac, char **av) {
 			return perror("malloc"), 1;
 		sprintf(path, "%s%s%s", d, *d ? "/" : "", cmd);
 		b[i] = scall3(execve, 0, -1, -1, path, av + 1, environ);
+		if (i == BATCH_LIMIT)
+			return fprintf(stderr, "too many elts in $PATH\n"), 127;
 	}
 	if (batch(ret, b, n, 0, 0) < 0) // Only returns if no execve OK
 		return perror("batch"), 1;
