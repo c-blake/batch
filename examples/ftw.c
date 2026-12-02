@@ -9,10 +9,18 @@
 #include <unistd.h>      /**/
 #include <sys/types.h>   /**/
 #include <sys/stat.h>    /**/
+#include <sys/resource.h> /* getrlimit setrlimit */
 #include "ftw.h"         /**/
 #include <sys/syscall.h> /**/
 #include <linux/batch.h> /**/
 
+static void ftw_stackMax(void) { // Call in client code for more generous limits
+	struct rlimit rl;
+	if (!getrlimit(RLIMIT_STACK, &rl) && rl.rlim_cur != rl.rlim_max) {
+		rl.rlim_cur = rl.rlim_max;     // Raise soft limit to hard one
+		setrlimit(RLIMIT_STACK, &rl);
+	}
+}
 struct ftw_s {            // Cross-recursion state encapsulation.  This does NOT
 	char  path[8192], // make the routine MT-safe as chdir() is still used.
 	     *pfx;        // Concurrent ftws need expensive full path stats.
