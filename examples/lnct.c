@@ -14,7 +14,6 @@ void visit(const char *path UNUSE, const char *base UNUSE, statx_t *stx UNUSE) {
 
 int main(int ac, char** av) {
 	int i, n = 1;
-        ftw_stackMax();
 	if (ac > 2)
 		n = atoi(av[2]);
 	for (i = 0; i < n; i++)

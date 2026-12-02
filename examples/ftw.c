@@ -1,5 +1,5 @@
-#ifndef FTW_C
-#define FTW_C
+#ifndef FTW_C //NOTE: This is unsafe for very deep or very wide trees and
+#define FTW_C //      low stack/open fd hard limits can also cripple it.
 #include <string.h>      /**/
 #include <stdlib.h>      /**/
 #include <errno.h>       /**/
@@ -14,13 +14,21 @@
 #include <sys/syscall.h> /**/
 #include <linux/batch.h> /**/
 
-static void ftw_stackMax(void) { // Call in client code for more generous limits
+static void ftw_ResMax(void) { // Call in client code for more generous limits
 	struct rlimit rl;
+	static int ftwBumpedLims;  // while statically not multi-thread-safe,..
+	if (ftwBumpedLims) return; //..worst case only re-does few syscalls once
+	ftwBumpedLims = 1;
 	if (!getrlimit(RLIMIT_STACK, &rl) && rl.rlim_cur != rl.rlim_max) {
 		rl.rlim_cur = rl.rlim_max;     // Raise soft limit to hard one
 		setrlimit(RLIMIT_STACK, &rl);
 	}
+	if (!getrlimit(RLIMIT_NOFILE, &rl) && rl.rlim_cur != rl.rlim_max) {
+		rl.rlim_cur = rl.rlim_max;     // Raise soft limit to hard one
+		setrlimit(RLIMIT_NOFILE, &rl);
+	}
 }
+
 struct ftw_s {            // Cross-recursion state encapsulation.  This does NOT
 	char  path[8192], // make the routine MT-safe as chdir() is still used.
 	     *pfx;        // Concurrent ftws need expensive full path stats.
@@ -54,6 +62,7 @@ static void ftwR(struct ftw_s *s, int dfd, int nPath) {
 	syscall_t   *bat;
 	long        *rvs, nB = 0, i;
 	int         *dts;
+	ftw_ResMax();
 	s->path[nPath++] = '/';
 	char *ent = s->path + nPath;
 	while (1) {
