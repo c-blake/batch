@@ -124,7 +124,7 @@ asmlinkage long sys_batch(unsigned long ur0, unsigned long uc0,
 	if (flags | size) return -EINVAL; /* ABI evolution placeholders */
 	if (ncall == 0)
 		return 0;
-	if (ncall > 4096) /* sizeof(syscall_t)=64=>288 KiB (w/512 KiB block) */
+	if (ncall > BATCH_LIMIT)
 		return -EINVAL;
 	if (!(buf = kmalloc(ncall * (sizeof *krv + sizeof *calls), gfp_flags)))
 		return -ENOMEM;

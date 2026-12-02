@@ -20,7 +20,8 @@
 #include <asm/unistd.h>                 /* __NR_* */
 #define __NR_batch  __NR_afs_syscall    /* Hijack Andrew FS call slot for now */
 #define __NR_wdcpy  -2                  /* word copy: resolved in sys_batch */
-
+#define BATCH_LIMIT 4096                /* most sub-calls per batch */
+                        /*NOTE sizeof(syscall_t)=64=>288 KiB(w/512 KiB block) */
 typedef struct syscall {
 	short nr,                       /* syscall number */
 	      jumpFail,                 /* -4096 < in-kern return < 0 jump */
@@ -59,7 +60,7 @@ static inline long batchE(long rets[], struct syscall calls[],
 	if (flags | size) return -EINVAL;
 	if (ncall == 0)
 		return 0;
-	if (ncall > 4096) return -EINVAL;
+	if (ncall > BATCH_LIMIT) return -EINVAL;
 	for (i = 0; i < ncall; /**/) {
 		c = &calls[i];
 		if (c->nr == __NR_wdcpy) {
