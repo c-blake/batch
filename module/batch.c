@@ -255,4 +255,3 @@ static void __exit mod_cleanup(void) {        /* Unsafe to unload while any */
 }                                             /*..long-term anyway.         */
 module_init(mod_init);
 module_exit(mod_cleanup);
-MODULE_LICENSE("GPL");
