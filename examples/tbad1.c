@@ -4,5 +4,5 @@
 int main(int ac, char **av) {
 	syscall_t bat = { __NR_getuid };
 	printf("%ld\n", batch(NULL, &bat, 1, 0, 0));
-	return 0;          // NULL ret ^ should induce seg fault
+	return 0;          // NULL ret ^ should induce EFAULT|seg fault
 }
