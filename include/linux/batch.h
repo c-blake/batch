@@ -57,10 +57,12 @@ static inline long batchE(long rets[], struct syscall calls[],
 	syscall_t *c;
 	unsigned   i;
 	long       r = 0, off = 0;
-	if (flags | size) return -EINVAL;
+	if (flags | size) { errno = EINVAL; return -1; }
 	if (ncall == 0)
 		return 0;
-	if (ncall > BATCH_LIMIT) return -EINVAL;
+	if (ncall > BATCH_LIMIT) { errno = EINVAL; return -1; }
+	if (!rets || !calls) { errno = EFAULT; return -1; }
+	for (i = 0; i < ncall; ++i) rets[i] = 0; // Match clear_user pre-subcall
 	for (i = 0; i < ncall; /**/) {
 		c = &calls[i];
 		if (c->nr == __NR_wdcpy) {
