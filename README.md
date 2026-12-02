@@ -1,10 +1,10 @@
-# Nutshell
+# batch in a Nutshell
 Inspired by many ad-hoc subsystem vector syscalls (`writev`, `sendmmsg`),
 `batch` does a tiny in-kernel mini-VM for general system call batches with
 conditional branches on return codes & result-argument chaining to simply &
-effectively slash CPU overhead of traditional syscall storms.
+effectively slash CPU overhead (10-20x less) of traditional syscall storms.
 
-# batch: Generic Linux System Call Batching
+# Generic Linux System Call Batching Details
 Kernel <-> user crossings are expensive.  Across any such boundary (IPC / net
 messages are other obvious cases), it makes sense to do as much work per
 crossing as possible.  Batching is one approach.  In the Linux user-kernel
