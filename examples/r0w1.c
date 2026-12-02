@@ -20,8 +20,8 @@ int main(int argc, char *argv[]) {
 	struct timespec t0, t1;
 	if (argc < 2) {
 		fprintf(stderr, "Usage:\n\t"
-		        "[BATCH_EMUL=1] %s BUF_LEN [[NBATCH (128)] MAX_BYTES (0)]\n"
-		        "copies stdin to stdout via sys_batch or not\n", argv[0]);
+		    "[BATCH_EMUL=1] %s BUF_LEN [[NBATCH(128)] MAX_BYTES (0)]\n"
+		    "copies stdin to stdout via sys_batch or not\n", argv[0]);
 		return 1;
 	}
 	int        len   = atoi(argv[1]);
@@ -35,9 +35,10 @@ int main(int argc, char *argv[]) {
 		return 1;
 	mkRW(calls, rets, n, 0, 1, buf, len);
 	clock_gettime(CLOCK_MONOTONIC, &t0);
+	// An early return (e.g. read -EINTR from a signal) ends the copy.
 	while (batch(rets, calls, 3*n, 0, 0) == 3*n - 1)
 		if (bytes > 0 && (copied += n * len) >= bytes)
-			break; //XXX Analyze 3*n rets for short writes/errs/print stuff..
+			break; //XXX Analyze/print-for 3*n rets for write errs.
 	clock_gettime(CLOCK_MONOTONIC, &t1);
 	long dt = (t1.tv_sec - t0.tv_sec)*1000000000 + t1.tv_nsec - t0.tv_nsec;
 	fprintf(stderr, "%ld ns  %ld evenBytes  %.3f GB/s\n",
