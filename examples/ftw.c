@@ -90,9 +90,10 @@ static void ftwR(struct ftw_s *s, int dfd, int nPath) {
 	}
 }
 
-void ftw(const char *path, ftw_f visit, int xdev) {
+void ftw(const char *path, ftw_f visit, int xdev) { //XXX take `statx_mask`
 	struct ftw_s s = { "", NULL, visit,
-	                   AT_SYMLINK_NOFOLLOW|AT_NO_AUTOMOUNT, STATX_TYPE };
+	                   AT_SYMLINK_NOFOLLOW|AT_NO_AUTOMOUNT,
+                           STATX_TYPE|STATX_SIZE|STATX_BLOCKS };
 	statx_t root;
 	int     dfd = -1;
 	root.stx_dev_major = root.stx_nlink = 0;
@@ -110,7 +111,7 @@ void ftw(const char *path, ftw_f visit, int xdev) {
 		s.minor = root.stx_dev_minor;
 		s.xdev = !!xdev;
 		if ((dfd = open(s.path, O_RDONLY|O_DIRECTORY)) < 0)
-			perror("statx");
+			perror("open");
 		else
 			ftwR(&s, dfd, m);
 	}
