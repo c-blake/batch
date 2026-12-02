@@ -17,6 +17,7 @@
 static volatile int ran;
 static void h(int s) { ran++; }
 int main(int ac, char **av) {
+	if (ac<4)return fprintf(stderr,"Usage: %s FIFO RESTART SLOT\n",av[0]),1;
 	struct sigaction sa = { .sa_handler = h,
 	                        .sa_flags = atoi(av[2]) ? SA_RESTART : 0 };
 	int    slot = atoi(av[3]);
