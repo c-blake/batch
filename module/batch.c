@@ -156,7 +156,7 @@ asmlinkage long sys_batch(unsigned long ur0, unsigned long uc0,
 		r = krv[i] = unlikely(c->nr < 0 || c->nr > __NR_syscall_max ||
 		         (unsigned)c->argc > 6 || !(f = scTab[nr])) ? -ENOSYS
 		  : !(d = deny[nr]) ? indirect_call(f, c->argc, c->arg)
-		  : d == 1 ? -ENOSYS :
+		  : d == 1 ? -ENOSYS : // denied call => ENOSYS within the batch
 		    ({ long x = indirect_call(f, c->argc, c->arg);
 		       if (!x) goto execOk;   /* old mm gone: no copy_to_user */
 		       x; });                 /* failed exec: normal -errno */
@@ -228,7 +228,13 @@ static int __init mod_init(void) {      /* Hook the unimplemented function */
 	BUILD_BUG_ON(__NR_syscall_max + 1 > sizeof deny);
 	deny[__NR_batch]=deny[__NR_clone]=deny[__NR_vfork]=deny[__NR_fork]=
 	deny[__NR_exit]=deny[__NR_exit_group]=deny[__NR_rt_sigreturn]=
-	deny[__NR_kexec_load]=1; deny[__NR_execve]=2;
+	deny[__NR_kexec_load]=deny[__NR_restart_syscall]=1; deny[__NR_execve]=2;
+#ifdef __NR_uprobe // Uses task_pt_regs(current) to access actual register frame
+	deny[__NR_uprobe] = 1;
+#endif /* __NR_uprobe */
+#ifdef __NR_uretprobe // task_pt_regs(current) to access actual register frame
+	deny[__NR_uretprobe] = 1;
+#endif /* __NR_uretprobe */
 #ifdef __NR_clone3
 	deny[__NR_clone3] = 1;
 #endif /* __NR_clone3 */
